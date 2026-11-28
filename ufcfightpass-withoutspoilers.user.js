@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         UFC Fight Pass Without Spoilers
 // @namespace    joel.fightpass.nospoilers
-// @version      1.4.9
+// @version      1.4.10
 // @description  Hides the duration and time remaining on UFC Fight Pass. Adds ±10 s / 30 s / 1 min / 5 min jumps and a fixed-scale seek bar with thumbnails. Works on computers and on iPhone/iPad (Safari + Userscripts).
 // @match        https://www.ufcfightpass.com/*
 // @match        https://ufcfightpass.com/*
@@ -39,6 +39,7 @@
     .dice-player-control .time-edges,
     .card-meta__duration,
     .card-progress,
+    [data-testid$="-mapped-progress-bar"],      /* video page: red bar + "5m remaining" */
     .fpns-hidden-time { display: none !important; }
     .btn-picture-in-picture { display: none !important; }
     /* Keep the player controls visible while a remote is driving them (no mouse to wake them up) */
@@ -110,8 +111,8 @@
   addStyle();
 
   // Any text that is only a duration, outside our own panel, gets hidden:
-  // "08:05", "02:34:10", "-7:46" (cards and player) or "9m 26s", "2h 56m", "15m" (search).
-  const TIME_RE = /^\s*(-?\d{1,2}:\d{2}(:\d{2})?|(\d+\s*(h|hr|hrs|m|min|mins|s|sec|secs)\.?\s*){1,3})\s*$/i;
+  // "08:05", "02:34:10", "-7:46" (cards and player), "9m 26s", "2h 56m", "15m" (search) or "5m remaining" (video page).
+  const TIME_RE = /^\s*(-?\d{1,2}:\d{2}(:\d{2})?|(\d+\s*(h|hr|hrs|m|min|mins|s|sec|secs)\.?\s*){1,3})\s*(remaining|left|restantes?)?\s*$/i;
   const scrubText = (root) => {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
